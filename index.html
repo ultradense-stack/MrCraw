@@ -13,11 +13,19 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 img{display:block;width:min(480px,80vw);height:auto}
 h1{margin:0;font-size:clamp(40px,13vw,160px);font-weight:600;letter-spacing:.06em;line-height:1}
 p{margin:0;color:#e0262f;font-size:clamp(22px,6vw,64px);font-weight:600;letter-spacing:.12em;line-height:1}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.75;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--drift),110vh,0)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}}
 </style>
 </head>
 <body>
 <img src="mrcraw-xmas.gif" alt="Mr. Craw, a crab claw with a blue eye, wearing a Santa hat, over blue water" width="480" height="360">
 <h1>MRCRAW</h1>
 <p>HAPPY HOLIDAZE</p>
+<div class="snow" aria-hidden="true"></div>
+<script>
+(function(){var b=document.querySelector('.snow');for(var i=0;i<60;i++){var f=document.createElement('i');var z=2+Math.random()*4;f.style.width=f.style.height=z+'px';f.style.left=Math.random()*100+'vw';f.style.opacity=(0.35+Math.random()*0.5).toFixed(2);f.style.setProperty('--drift',(Math.random()*80-40)+'px');var t=8+Math.random()*10;f.style.animationDuration=t+'s';f.style.animationDelay=(-Math.random()*t)+'s';b.appendChild(f);}})();
+</script>
 </body>
 </html>
