@@ -140,7 +140,7 @@ function tick(){
     }
     if(h<24&&t>=T&&t<T+300000){ // just reached the hour
       big.hidden=true;cd.hidden=false;cdl.textContent="It's "+label(h)+' in New York';cdt.style.fontSize='clamp(26px,8vw,52px)';cdt.textContent=(24-h)+(24-h===1?' hour to go':' hours to go');cdc.textContent='Happy New Year, '+CITIES[h]+'!';
-      level=t<T+30000?2:0;shown=true;break;
+      level=t<T+120000?2:0;shown=true;break;
     }
   }
   if(!shown){cd.hidden=true;big.hidden=true;}
