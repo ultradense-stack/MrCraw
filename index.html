@@ -100,7 +100,7 @@ function tick(){
   if(t>=MID){
     pre.hidden=true;post.hidden=false;cd.hidden=true;big.hidden=true;document.body.classList.remove('counting');
     document.title='MRCRAW · Happy New Year';
-    level=t<MID+10000?3:1;return;
+    level=t<MID+30000?3:1;return;
   }
   pre.hidden=false;post.hidden=true;document.title='MRCRAW · Happy Holidaze';
   let shown=false;level=0;
@@ -115,9 +115,9 @@ function tick(){
       }
       shown=true;break;
     }
-    if(h<24&&t>=T&&t<T+6000){ // just reached the hour
+    if(h<24&&t>=T&&t<T+300000){ // just reached the hour
       big.hidden=true;cd.hidden=false;cdl.textContent="It's "+label(h)+' in New York';cdt.style.fontSize='clamp(26px,8vw,52px)';cdt.textContent=(24-h)+(24-h===1?' hour to go':' hours to go');cdc.textContent='Happy New Year, '+CITIES[h]+'!';
-      level=2;shown=true;break;
+      level=t<T+30000?2:0;shown=true;break;
     }
   }
   if(!shown){cd.hidden=true;big.hidden=true;}
