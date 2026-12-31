@@ -4,28 +4,125 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MRCRAW · Happy Holidaze</title>
+<meta name="claude:search" content="A one-screen holiday page on black: an animated crab claw with a blue eye wearing a Santa hat, the word MRCRAW in large white letters and a red holiday line, with light snow falling. On New Year's Eve a countdown clock appears before each hour, the last ten seconds before midnight fill the screen, and at midnight the page turns into a Happy New Year page with a 2027 top hat, dripping rainbow letters and big fireworks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;min-height:100%;background:#000;color:#fff}
-body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:4vh 0;box-sizing:border-box;font-family:"Barlow Semi Condensed","DIN Alternate","Bahnschrift",Arial,sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vh 0;box-sizing:border-box;font-family:"Barlow Semi Condensed","DIN Alternate","Bahnschrift",Arial,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.scene{display:flex;flex-direction:column;align-items:center;gap:4vh}
 img{display:block;width:min(480px,80vw);height:auto}
 h1{margin:0;font-size:clamp(40px,13vw,160px);font-weight:600;letter-spacing:.06em;line-height:1}
 p{margin:0;color:#e0262f;font-size:clamp(22px,6vw,64px);font-weight:600;letter-spacing:.12em;line-height:1}
+img,h1,p{position:relative;z-index:3}
 .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
 .snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.75;animation:fall linear infinite}
 @keyframes fall{to{transform:translate3d(var(--drift),110vh,0)}}
-@media (prefers-reduced-motion:reduce){.snow{display:none}}
+body.counting{padding-top:150px}body.counting img{width:min(400px,70vw)}
+.fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:#fff}
+.ny{position:relative;z-index:3;display:grid;place-items:center}
+.ny p{background:linear-gradient(180deg,#ff3b3b,#ffd23b,#7dff6b,#3bd6ff,#a46bff,#ff6bd6,#ff3b3b) 0 0/100% 3em repeat-y;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:drip 3s linear infinite}
+@keyframes drip{from{background-position:0 0}to{background-position:0 3em}}
+.ny span{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(22px,6vw,64px);font-weight:600;letter-spacing:.12em;line-height:1;-webkit-text-fill-color:transparent;-webkit-text-stroke:2px currentColor;opacity:0;pointer-events:none;animation:ripple 2.4s ease-out infinite,hue 6s linear infinite}
+.ny span:nth-child(2){animation-delay:.8s,0s}.ny span:nth-child(3){animation-delay:1.6s,0s}
+@keyframes ripple{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.7);opacity:0}}
+@keyframes hue{0%,100%{color:#ff3b3b}17%{color:#ffd23b}33%{color:#7dff6b}50%{color:#3bd6ff}67%{color:#a46bff}83%{color:#ff6bd6}}
+#cd{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 26px 12px;border:2px solid #fff;border-radius:18px;background:rgba(0,0,0,.82);text-align:center;white-space:nowrap}
+#cdl{font-size:clamp(14px,3.6vw,20px);letter-spacing:.08em;color:#ccc}
+#cdt{font-size:clamp(40px,12vw,84px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#big{position:fixed;inset:0;z-index:7;display:grid;place-items:center;background:#000}
+#bign{font-size:min(78vw,82vh);line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#ff3b3b,#ffd23b,#7dff6b,#3bd6ff,#a46bff,#ff6bd6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+#bign.go{animation:pop 1s ease-out}
+@keyframes pop{0%{transform:scale(1.35);opacity:.2}30%{opacity:1}100%{transform:scale(.94);opacity:1}}
+@media (prefers-reduced-motion:reduce){.snow,.fw,#flash{display:none}.ny p,.ny span,#bign.go{animation:none}.ny span{display:none}}
 </style>
 </head>
 <body>
+<div class="scene" id="pre">
 <img src="mrcraw-xmas.gif" alt="Mr. Craw, a crab claw with a blue eye, wearing a Santa hat, over blue water" width="480" height="360">
 <h1>MRCRAW</h1>
 <p>HAPPY HOLIDAZE</p>
+</div>
+<div class="scene" id="post" hidden>
+<img src="mrcraw-2027.gif" alt="Mr. Craw, a crab claw with a blue eye, wearing a black top hat that says 2027, over blue water" width="480" height="360">
+<h1>MRCRAW</h1>
+<div class="ny"><span aria-hidden="true">HAPPY NEW YEAR</span><span aria-hidden="true">HAPPY NEW YEAR</span><span aria-hidden="true">HAPPY NEW YEAR</span><p>HAPPY NEW YEAR</p></div>
+</div>
+<div id="cd" role="timer" aria-live="off" hidden><div id="cdl"></div><div id="cdt"></div></div>
+<div id="big" aria-live="assertive" hidden><div id="bign"></div></div>
+<canvas class="fw" aria-hidden="true"></canvas>
+<div id="flash" aria-hidden="true"></div>
 <div class="snow" aria-hidden="true"></div>
 <script>
-(function(){var b=document.querySelector('.snow');for(var i=0;i<60;i++){var f=document.createElement('i');var z=2+Math.random()*4;f.style.width=f.style.height=z+'px';f.style.left=Math.random()*100+'vw';f.style.opacity=(0.35+Math.random()*0.5).toFixed(2);f.style.setProperty('--drift',(Math.random()*80-40)+'px');var t=8+Math.random()*10;f.style.animationDuration=t+'s';f.style.animationDelay=(-Math.random()*t)+'s';b.appendChild(f);}})();
+{
+// Snow
+const sb=document.querySelector('.snow');
+for(let i=0;i<60;i++){const f=document.createElement('i'),z=2+Math.random()*4,t=8+Math.random()*10;f.style.width=f.style.height=z+'px';f.style.left=Math.random()*100+'vw';f.style.opacity=(0.35+Math.random()*0.5).toFixed(2);f.style.setProperty('--drift',(Math.random()*80-40)+'px');f.style.animationDuration=t+'s';f.style.animationDelay=(-Math.random()*t)+'s';sb.appendChild(f);}
+
+// Clock. All times are New York time on Dec 31, 2026 (UTC-5). ?now=2026-12-31T23:59:40-05:00 tests a moment.
+const q=new URLSearchParams(location.search).get('now');
+const shift=q&&!isNaN(Date.parse(q))?Date.parse(q)-Date.now():0;
+const now=()=>Date.now()+shift;
+const hourAt=h=>Date.UTC(2026,11,31,h+5);          // h=12 noon ... 24 midnight
+const MID=hourAt(24);
+const label=h=>h===12?'noon':h===24?'midnight':(h-12)+' PM';
+
+// Fireworks: level 0 off, 1 normal, 2 short hourly burst, 3 big New Year opening
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const c=document.querySelector('.fw'),x=c.getContext('2d'),flash=document.getElementById('flash');
+let W=0,H=0,ps=[],wait=0,level=0,nextFlash=0;
+const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight;};size();addEventListener('resize',size);
+const cols=['#ff3b3b','#ffd23b','#3bd6ff','#7dff6b','#ff6bd6','#ffffff','#a46bff'];
+function burst(big){const cx=W*(0.08+Math.random()*0.84),cy=H*(0.05+Math.random()*(big?0.6:0.5)),col=cols[Math.random()*cols.length|0],n=(big?110:60)+Math.random()*(big?70:40)|0;
+  for(let i=0;i<n;i++){const a=Math.PI*2*i/n,v=(big?2.4:1.6)+Math.random()*(big?4:2.8);ps.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:(big?70:60)+Math.random()*35,m:0,col,r:big?2.8:2});}}
+function step(t){
+  x.clearRect(0,0,W,H);
+  if(level>0&&wait--<=0){
+    if(level===3){let k=3+(Math.random()*4|0);while(k--)burst(true);wait=4+Math.random()*6;}
+    else{let k=1+(Math.random()*3|0);while(k--)burst(false);wait=level===2?8+Math.random()*12:14+Math.random()*26;}
+  }
+  if(level===3&&t>nextFlash){flash.style.background=cols[Math.random()*cols.length|0];flash.animate([{opacity:0},{opacity:.45},{opacity:0}],{duration:260});nextFlash=t+180+Math.random()*420;}
+  for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.vy+=0.03;p.vx*=0.985;p.vy*=0.985;p.x+=p.vx;p.y+=p.vy;p.m++;const a=1-p.m/p.l;if(a<=0){ps.splice(i,1);continue;}x.globalAlpha=a*0.85;x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill();}
+  x.globalAlpha=1;requestAnimationFrame(step);
+}
+if(!still)requestAnimationFrame(step);
+
+const pre=document.getElementById('pre'),post=document.getElementById('post'),cd=document.getElementById('cd'),cdl=document.getElementById('cdl'),cdt=document.getElementById('cdt'),big=document.getElementById('big'),bign=document.getElementById('bign');
+let lastN=null;
+const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+function tick(){
+  const t=now();
+  if(t>=MID){
+    pre.hidden=true;post.hidden=false;cd.hidden=true;big.hidden=true;document.body.classList.remove('counting');
+    document.title='MRCRAW · Happy New Year';
+    level=t<MID+10000?3:1;return;
+  }
+  pre.hidden=false;post.hidden=true;document.title='MRCRAW · Happy Holidaze';
+  let shown=false;level=0;
+  for(let h=12;h<=24;h++){
+    const T=hourAt(h),start=T-(h===12?60000:300000);
+    if(t>=start&&t<T){
+      if(h===24&&T-t<=10000){
+        const n=Math.ceil((T-t)/1000);cd.hidden=true;big.hidden=false;
+        if(n!==lastN){bign.textContent=n;bign.classList.remove('go');void bign.offsetWidth;bign.classList.add('go');lastN=n;}
+      }else{
+        big.hidden=true;cd.hidden=false;cdl.textContent=h===24?'Countdown to 2027 · New York time':'Countdown to '+label(h)+' · New York time';cdt.style.fontSize='';cdt.textContent=mmss(T-t);
+      }
+      shown=true;break;
+    }
+    if(h<24&&t>=T&&t<T+6000){ // just reached the hour
+      big.hidden=true;cd.hidden=false;cdl.textContent="It's "+label(h)+' in New York';cdt.style.fontSize='clamp(26px,8vw,52px)';cdt.textContent=(24-h)+(24-h===1?' hour to go':' hours to go');
+      level=2;shown=true;break;
+    }
+  }
+  if(!shown){cd.hidden=true;big.hidden=true;}
+  document.body.classList.toggle('counting',!cd.hidden);
+}
+tick();setInterval(tick,100);
+}
 </script>
 </body>
 </html>
