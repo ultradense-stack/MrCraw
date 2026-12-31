@@ -31,6 +31,17 @@ body.counting{padding-top:150px}body.counting img{width:min(400px,70vw)}
 @keyframes ripple{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.7);opacity:0}}
 @keyframes hue{0%,100%{color:#ff3b3b}17%{color:#ffd23b}33%{color:#7dff6b}50%{color:#3bd6ff}67%{color:#a46bff}83%{color:#ff6bd6}}
 #cd{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 26px 12px;border:2px solid #fff;border-radius:18px;background:rgba(0,0,0,.82);text-align:center;white-space:nowrap}
+#drop{position:fixed;inset:0;z-index:8;pointer-events:none}
+#pole{position:absolute;left:50%;top:0;bottom:12vh;width:6px;margin-left:-3px;background:linear-gradient(#888,#ddd,#888);border-radius:3px}
+#rider{position:absolute;left:50%;width:30vmin;transform:translate(-50%,0)}
+#rider img{width:24vmin;margin:0 auto -5vmin;position:relative;z-index:2;border-radius:6px}
+#ball{width:26vmin;height:26vmin;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 6%,transparent 22%),repeating-conic-gradient(from 0deg,rgba(255,255,255,.35) 0 6deg,transparent 6deg 15deg),radial-gradient(circle,var(--b1),var(--b2) 70%);box-shadow:0 0 6vmin var(--b1),0 0 14vmin var(--b2);animation:balls 4s linear infinite}
+@keyframes balls{0%,100%{--b1:#ff3b3b;--b2:#7a0c1e}25%{--b1:#ffd23b;--b2:#8a5a00}50%{--b1:#3bd6ff;--b2:#0b3e7a}75%{--b1:#a46bff;--b2:#3d1478}}
+@property --b1{syntax:'<color>';inherits:false;initial-value:#ff3b3b}
+@property --b2{syntax:'<color>';inherits:false;initial-value:#7a0c1e}
+#dropl{position:absolute;left:0;right:0;bottom:3vh;text-align:center;font-size:clamp(20px,5vw,40px);letter-spacing:.06em}
+#big.under{z-index:7}
+#bign.dim{opacity:.55}
 #cdc{font-size:clamp(13px,3.2vw,18px);color:#ffd23b;letter-spacing:.04em;white-space:normal;max-width:80vw}
 #cdl{font-size:clamp(14px,3.6vw,20px);letter-spacing:.08em;color:#ccc}
 #cdt{font-size:clamp(40px,12vw,84px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.04em}
@@ -48,10 +59,11 @@ body.counting{padding-top:150px}body.counting img{width:min(400px,70vw)}
 <p>HAPPY HOLIDAZE</p>
 </div>
 <div class="scene" id="post" hidden>
-<img src="mrcraw-2027.gif" alt="Mr. Craw, a crab claw with a blue eye, wearing a black top hat that says 2027, over blue water" width="480" height="360">
+<img class="yr" src="mrcraw-2027.gif" alt="Mr. Craw, a crab claw with a blue eye, wearing a black top hat that says 2027, over blue water" width="480" height="360">
 <h1>MRCRAW</h1>
 <div class="ny"><span aria-hidden="true">HAPPY NEW YEAR</span><span aria-hidden="true">HAPPY NEW YEAR</span><span aria-hidden="true">HAPPY NEW YEAR</span><p>HAPPY NEW YEAR</p></div>
 </div>
+<div id="drop" hidden><div id="pole"></div><div id="rider"><img class="yr" src="mrcraw-2027.gif" alt="Mr. Craw in his New Year top hat, riding the ball" width="480" height="360"><div id="ball"></div></div><div id="dropl"></div></div>
 <div id="cd" role="timer" aria-live="off" hidden><div id="cdl"></div><div id="cdt"></div><div id="cdc"></div></div>
 <div id="big" aria-live="assertive" hidden><div id="bign"></div></div>
 <canvas class="fw" aria-hidden="true"></canvas>
@@ -63,12 +75,16 @@ body.counting{padding-top:150px}body.counting img{width:min(400px,70vw)}
 const sb=document.querySelector('.snow');
 for(let i=0;i<60;i++){const f=document.createElement('i'),z=2+Math.random()*4,t=8+Math.random()*10;f.style.width=f.style.height=z+'px';f.style.left=Math.random()*100+'vw';f.style.opacity=(0.35+Math.random()*0.5).toFixed(2);f.style.setProperty('--drift',(Math.random()*80-40)+'px');f.style.animationDuration=t+'s';f.style.animationDelay=(-Math.random()*t)+'s';sb.appendChild(f);}
 
-// Clock. All times are New York time on Dec 31, 2026 (UTC-5). ?now=2026-12-31T23:59:40-05:00 tests a moment.
+// Clock. Runs every New Year's Eve in New York time (always UTC-5 on Dec 31). ?now=2027-12-31T23:59:40-05:00 tests a moment.
 const q=new URLSearchParams(location.search).get('now');
 const shift=q&&!isNaN(Date.parse(q))?Date.parse(q)-Date.now():0;
 const now=()=>Date.now()+shift;
-const hourAt=h=>Date.UTC(2026,11,31,h+5);          // h=12 noon ... 24 midnight
-const MID=hourAt(24);
+let NEXT=0,MID=0;                                   // NEXT = the year being counted down to
+const hourAt=h=>Date.UTC(NEXT-1,11,31,h+5);         // h=12 noon ... 24 midnight
+const baseTitle=document.title;
+function setYear(t){const e=new Date(t-18e6),y=e.getUTCMonth()===11?e.getUTCFullYear()+1:e.getUTCFullYear();
+  if(y===NEXT)return;NEXT=y;MID=hourAt(24);
+  document.querySelectorAll('img.yr').forEach(i=>{i.onerror=()=>{i.onerror=null;i.src='mrcraw.gif';};i.src='mrcraw-'+y+'.gif';});}
 const CITIES={12:'Bangkok, Jakarta and Hanoi',13:'Dhaka and Bishkek',14:'Karachi and Tashkent',15:'Dubai, Baku and Tbilisi',16:'Moscow, Istanbul and Nairobi',17:'Athens, Cairo and Johannesburg',18:'Paris, Berlin, Rome and Lagos',19:'London, Lisbon and Dublin',20:'the Azores and Cape Verde',21:'Nuuk and Fernando de Noronha',22:'Rio, Buenos Aires and Santiago',23:'Halifax, Caracas and San Juan',24:'New York, Toronto, Bogotá and Lima'};
 const label=h=>h===12?'noon':h===24?'midnight':(h-12)+' PM';
 
@@ -92,26 +108,33 @@ function step(t){
 }
 if(!still)requestAnimationFrame(step);
 
-const cdc=document.getElementById('cdc'),pre=document.getElementById('pre'),post=document.getElementById('post'),cd=document.getElementById('cd'),cdl=document.getElementById('cdl'),cdt=document.getElementById('cdt'),big=document.getElementById('big'),bign=document.getElementById('bign');
+const drop=document.getElementById('drop'),rider=document.getElementById('rider'),dropl=document.getElementById('dropl'),cdc=document.getElementById('cdc'),pre=document.getElementById('pre'),post=document.getElementById('post'),cd=document.getElementById('cd'),cdl=document.getElementById('cdl'),cdt=document.getElementById('cdt'),big=document.getElementById('big'),bign=document.getElementById('bign');
 let lastN=null;
 const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 function tick(){
-  const t=now();
-  if(t>=MID){
-    pre.hidden=true;post.hidden=false;cd.hidden=true;big.hidden=true;document.body.classList.remove('counting');
+  const t=now();setYear(t);
+  if(t>=MID&&t<MID+864e5){ // New Year's Day
+    pre.hidden=true;post.hidden=false;cd.hidden=true;big.hidden=true;drop.hidden=true;document.body.classList.remove('counting');
     document.title='MRCRAW · Happy New Year';
-    level=t<MID+30000?3:1;return;
+    level=t<MID+30000?3:t<MID+288e5?2:0;return; // big for 30 s, then steady until 8 AM
   }
-  pre.hidden=false;post.hidden=true;document.title='MRCRAW · Happy Holidaze';
+  pre.hidden=false;post.hidden=true;drop.hidden=true;big.classList.remove('under');bign.classList.remove('dim');document.title=baseTitle;
   let shown=false;level=0;
   for(let h=12;h<=24;h++){
     const T=hourAt(h),start=T-(h===12?60000:300000);
     if(t>=start&&t<T){
-      if(h===24&&T-t<=10000){
+      if(h===24&&T-t<=60000){ // ball drop
+        const left=T-t,pr=1-left/60000;pre.hidden=true;cd.hidden=true;drop.hidden=false;
+        rider.style.top='calc('+(2+pr*52)+'vh)';
+        dropl.textContent=left>10000?'Countdown to '+NEXT+' · '+mmss(left)+' · Midnight in '+CITIES[24]:'';
+        if(left<=10000){const n=Math.ceil(left/1000);big.hidden=false;big.classList.add('under');bign.classList.add('dim');
+          if(n!==lastN){bign.textContent=n;bign.classList.remove('go');void bign.offsetWidth;bign.classList.add('go');lastN=n;}}
+        else big.hidden=true;
+      }else if(h===24&&T-t<=10000){
         const n=Math.ceil((T-t)/1000);cd.hidden=true;big.hidden=false;
         if(n!==lastN){bign.textContent=n;bign.classList.remove('go');void bign.offsetWidth;bign.classList.add('go');lastN=n;}
       }else{
-        big.hidden=true;cd.hidden=false;cdl.textContent=h===24?'Countdown to 2027 · New York time':'Countdown to '+label(h)+' · New York time';cdt.style.fontSize='';cdt.textContent=mmss(T-t);cdc.textContent='Midnight in '+CITIES[h];
+        big.hidden=true;cd.hidden=false;cdl.textContent=h===24?'Countdown to '+NEXT+' · New York time':'Countdown to '+label(h)+' · New York time';cdt.style.fontSize='';cdt.textContent=mmss(T-t);cdc.textContent='Midnight in '+CITIES[h];
       }
       shown=true;break;
     }
